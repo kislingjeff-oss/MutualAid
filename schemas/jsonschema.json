@@ -1,0 +1,192 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.okf.dev/bundles/pheasant-branch/concept-v0.2.schema.json",
+  "title": "OKF v0.2 Concept Frontmatter",
+  "description": "Validation and autocomplete schema derived from okf.yaml for OKF v0.2 concept Markdown files.",
+  "type": "object",
+  "required": [
+    "title",
+    "summary",
+    "status",
+    "verified"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable title of the OKF concept."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Concise synthesis or abstract of the concept."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "superseded",
+        "archived"
+      ],
+      "default": "draft",
+      "description": "Lifecycle state of the concept."
+    },
+    "verified": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO-8601 verification date (YYYY-MM-DD)."
+    },
+    "stale_after": {
+      "type": "string",
+      "pattern": "^\\d+[dmy]$",
+      "default": "180d",
+      "description": "Freshness window before review is needed (e.g., 90d, 180d, 1y)."
+    },
+    "guid": {
+      "type": "string",
+      "pattern": "^urn:uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "description": "Optional immutable UUIDv4 URN that survives file renames and Drive copies."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "Optional topic tags."
+    },
+    "location": {
+      "type": "string",
+      "description": "Optional geographic place or field site name."
+    },
+    "sources": {
+      "type": "array",
+      "description": "Provenance list linking this concept to external Google Docs, Sheets, or datasets.",
+      "items": {
+        "oneOf": [
+          {
+            "title": "Google Doc Source",
+            "type": "object",
+            "required": [
+              "type",
+              "title",
+              "uri",
+              "drive_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "google-doc"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uri": {
+                "type": "string",
+                "pattern": "^https://docs\\.google\\.com/document/d/[a-zA-Z0-9_-]+(/.*)?$"
+              },
+              "drive_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]{25,44}$",
+                "description": "Google Drive File ID matching the Windows user.drive.id stream."
+              },
+              "accessed": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "revision": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "title": "Google Sheet Source",
+            "type": "object",
+            "required": [
+              "type",
+              "title",
+              "uri",
+              "drive_id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "google-sheet"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uri": {
+                "type": "string",
+                "pattern": "^https://docs\\.google\\.com/spreadsheets/d/[a-zA-Z0-9_-]+(/.*)?$"
+              },
+              "drive_id": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]{25,44}$",
+                "description": "Google Drive File ID matching the Windows user.drive.id stream."
+              },
+              "accessed": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "sheet_tab": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "title": "Public Dataset Source",
+            "type": "object",
+            "required": [
+              "type",
+              "title",
+              "uri"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "dataset"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uri": {
+                "type": "string",
+                "format": "uri"
+              },
+              "accessed": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "active"
+      }
+    },
+    "required": [
+      "status"
+    ]
+  },
+  "then": {
+    "required": [
+      "sources"
+    ],
+    "properties": {
+      "sources": {
+        "minItems": 1
+      }
+    }
+  }
+}
